@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PHISHGUARD — Scan History</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("phishguard_theme");
+        document.documentElement.setAttribute(
+          "data-theme",
+          saved === "light" || saved === "dark" ? saved : "dark"
+        );
+      } catch (_e) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body data-page="history">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">PG</div>
+        <div>
+          <div class="brand-name">PHISHGUARD</div>
+          <div class="brand-sub">Risk Intelligence</div>
+        </div>
+      </div>
+
+      <nav class="nav-links">
+        <a href="{{ url_for('index_page') }}" class="nav-link">Dashboard</a>
+        <a href="{{ url_for('history_page') }}" class="nav-link active">Scan History</a>
+        <a href="{{ url_for('awareness_page') }}" class="nav-link">Security Awareness</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button
+          type="button"
+          class="theme-toggle"
+          id="themeToggle"
+          aria-pressed="false"
+          aria-label="Switch to light theme"
+        >
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="themeToggleLabel">Light Theme</span>
+        </button>
+        <span class="footer-note">Static Analysis Only</span>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation">
+          ☰
+        </button>
+        <div>
+          <h1 class="page-title">Scan History</h1>
+          <p class="page-subtitle">Review saved URL evaluations, inspect findings, or remove entries.</p>
+        </div>
+      </header>
+
+      <section class="card" aria-label="History records">
+        <div class="feedback-banner hidden" id="historyError" role="alert"></div>
+        <div class="loading-row hidden" id="historyLoading" aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Loading scan history…</span>
+        </div>
+
+        <div class="empty-state hidden" id="emptyHistory">
+          <h2>No scans recorded yet</h2>
+          <p>Run a URL check on the Dashboard to populate your history log.</p>
+          <a href="{{ url_for('index_page') }}" class="btn-primary inline-link">Go to Dashboard</a>
+        </div>
+
+        <div class="table-wrap hidden" id="historyTableWrap">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>URL</th>
+                <th>Risk Score</th>
+                <th>Risk Level</th>
+                <th>Scanned At</th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal hidden" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">Scan Details</span>
+          <h2 id="modalTitle" class="modal-url"></h2>
+        </div>
+        <button type="button" class="btn-ghost" id="closeModalBtn" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-meta" id="modalMeta"></div>
+      <div class="modal-body">
+        <h3 class="panel-title">Findings</h3>
+        <ul class="findings-list" id="modalFindingsList"></ul>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

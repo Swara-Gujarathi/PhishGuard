@@ -9,7 +9,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, render_template, request
 from werkzeug.exceptions import BadRequest
 
 import config
@@ -193,6 +193,25 @@ def create_app(db_path: str | None = None) -> Flask:
             return jsonify({"error": "Scan not found."}), 404
 
         return jsonify({"deleted": True, "scan_id": scan_id}), 200
+
+        # ==============================
+    # FRONTEND PAGE ROUTES
+    # ==============================
+
+    @app.route("/", methods=["GET"])
+    def index_page():
+        """Render the main PHISHGUARD scanning dashboard."""
+        return render_template("index.html", active_page="dashboard")
+
+    @app.route("/history", methods=["GET"])
+    def history_page():
+        """Render the scan history page."""
+        return render_template("history.html", active_page="history")
+
+    @app.route("/awareness", methods=["GET"])
+    def awareness_page():
+        """Render the cybersecurity awareness guide."""
+        return render_template("awareness.html", active_page="awareness")
 
     return app
 

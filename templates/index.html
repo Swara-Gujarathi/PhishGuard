@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PHISHGUARD — Dashboard</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("phishguard_theme");
+        document.documentElement.setAttribute(
+          "data-theme",
+          saved === "light" || saved === "dark" ? saved : "dark"
+        );
+      } catch (_e) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body data-page="dashboard">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">PG</div>
+        <div>
+          <div class="brand-name">PHISHGUARD</div>
+          <div class="brand-sub">Risk Intelligence</div>
+        </div>
+      </div>
+
+      <nav class="nav-links">
+        <a href="{{ url_for('index_page') }}" class="nav-link active">Dashboard</a>
+        <a href="{{ url_for('history_page') }}" class="nav-link">Scan History</a>
+        <a href="{{ url_for('awareness_page') }}" class="nav-link">Security Awareness</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button
+          type="button"
+          class="theme-toggle"
+          id="themeToggle"
+          aria-pressed="false"
+          aria-label="Switch to light theme"
+        >
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="themeToggleLabel">Light Theme</span>
+        </button>
+        <span class="footer-note">Static Analysis Only</span>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation">
+          ☰
+        </button>
+        <div>
+          <h1 class="page-title">Phishing URL Analyzer</h1>
+          <p class="page-subtitle">Explainable risk scoring without visiting submitted links.</p>
+        </div>
+      </header>
+
+      <section class="stats-grid" aria-label="Scan overview metrics">
+        <article class="card stat-card">
+          <span class="stat-label">Total Scans</span>
+          <strong class="stat-value" id="statTotal">0</strong>
+        </article>
+        <article class="card stat-card stat-high">
+          <span class="stat-label">High Risk</span>
+          <strong class="stat-value" id="statHigh">0</strong>
+        </article>
+        <article class="card stat-card stat-medium">
+          <span class="stat-label">Medium Risk</span>
+          <strong class="stat-value" id="statMedium">0</strong>
+        </article>
+        <article class="card stat-card stat-low">
+          <span class="stat-label">Low Risk</span>
+          <strong class="stat-value" id="statLow">0</strong>
+        </article>
+      </section>
+
+      <section class="card scan-card" aria-label="URL Scanner">
+        <form id="scanForm" class="scan-form" novalidate>
+          <label for="urlInput" class="sr-only">Target URL</label>
+          <input
+            id="urlInput"
+            name="url"
+            type="text"
+            class="url-input"
+            placeholder="Enter a URL to inspect (e.g., https://example.com/login)"
+            maxlength="2048"
+            autocomplete="off"
+            required
+          />
+          <button type="submit" class="btn-primary" id="scanBtn">Scan URL</button>
+        </form>
+
+        <div class="feedback-banner hidden" id="scanError" role="alert"></div>
+        <div class="loading-row hidden" id="scanLoading" aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Analyzing URL structure and computing risk score…</span>
+        </div>
+      </section>
+
+      <section class="card results-card hidden" id="resultsSection" aria-label="Scan Results">
+        <div class="results-header">
+          <div>
+            <span class="eyebrow">Latest Analysis</span>
+            <h2 class="result-url" id="resultUrl"></h2>
+            <p class="result-meta" id="resultMeta"></p>
+          </div>
+          <div class="score-box">
+            <div class="score-number" id="resultScore">0<span>/100</span></div>
+            <span class="badge" id="resultBadge">Low Risk</span>
+          </div>
+        </div>
+
+        <p class="result-summary" id="resultSummary"></p>
+
+        <div class="results-grid">
+          <div class="panel">
+            <h3 class="panel-title">Triggered Findings</h3>
+            <ul class="findings-list" id="findingsList"></ul>
+          </div>
+
+          <div class="panel">
+            <h3 class="panel-title">Safety Recommendations</h3>
+            <ul class="recommendations-list" id="recommendationsList"></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

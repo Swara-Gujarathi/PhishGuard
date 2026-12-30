@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PHISHGUARD — Security Awareness</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("phishguard_theme");
+        document.documentElement.setAttribute(
+          "data-theme",
+          saved === "light" || saved === "dark" ? saved : "dark"
+        );
+      } catch (_e) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body data-page="awareness">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">PG</div>
+        <div>
+          <div class="brand-name">PHISHGUARD</div>
+          <div class="brand-sub">Risk Intelligence</div>
+        </div>
+      </div>
+
+      <nav class="nav-links">
+        <a href="{{ url_for('index_page') }}" class="nav-link">Dashboard</a>
+        <a href="{{ url_for('history_page') }}" class="nav-link">Scan History</a>
+        <a href="{{ url_for('awareness_page') }}" class="nav-link active">Security Awareness</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button
+          type="button"
+          class="theme-toggle"
+          id="themeToggle"
+          aria-pressed="false"
+          aria-label="Switch to light theme"
+        >
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="themeToggleLabel">Light Theme</span>
+        </button>
+        <span class="footer-note">Static Analysis Only</span>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation">
+          ☰
+        </button>
+        <div>
+          <h1 class="page-title">Cybersecurity Awareness</h1>
+          <p class="page-subtitle">How phishing links work and practical habits to verify them.</p>
+        </div>
+      </header>
+
+      <section class="awareness-grid">
+        <article class="card">
+          <span class="eyebrow">Fundamentals</span>
+          <h2>What Is Phishing?</h2>
+          <p>
+            Phishing is a social engineering attack where deceptive messages, clone pages,
+            or QR codes trick people into revealing passwords, one-time codes, or payment
+            details. Attackers rely on urgency, authority, and look-alike addresses.
+          </p>
+        </article>
+
+        <article class="card">
+          <span class="eyebrow">Red Flags</span>
+          <h2>Common Warning Signs</h2>
+          <ul class="guide-list">
+            <li><strong>Raw IP hosts:</strong> Links pointing to bare IP addresses instead of named domains.</li>
+            <li><strong>Subdomain stacking:</strong> Brand names placed in subdomains ahead of an unfamiliar root domain.</li>
+            <li><strong>@ symbol tricks:</strong> Credentials or decoy domains placed before an <code>@</code> separator.</li>
+            <li><strong>Shortened destinations:</strong> Link shorteners that conceal the final target.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <span class="eyebrow">URL Inspection</span>
+          <h2>How to Spot Suspicious URLs</h2>
+          <ul class="guide-list">
+            <li>Read the domain immediately before the first single slash (<code>/</code>).</li>
+            <li>Watch for character swaps, extra hyphens, or uncommon top-level domains.</li>
+            <li>Remember that <strong>HTTPS only encrypts traffic</strong>—phishing sites use certificates too.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <span class="eyebrow">Defense</span>
+          <h2>Safe Browsing Recommendations</h2>
+          <ul class="guide-list">
+            <li>Navigate to banks, email, and portals via bookmarks or official apps.</li>
+            <li>Enable phishing-resistant multi-factor authentication (MFA) on critical accounts.</li>
+            <li>Verify unexpected account alerts through a separate, trusted channel.</li>
+          </ul>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
