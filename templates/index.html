@@ -106,6 +106,47 @@
         </div>
       </section>
 
+            <!-- QR Code Scanner -->
+      <section class="card scan-card qr-scan-card" aria-label="QR Code Scanner">
+
+        <div class="qr-header">
+          <h2>QR Code Scanner</h2>
+          <p>Upload a QR code image to check whether its embedded URL is suspicious.</p>
+        </div>
+
+        <form id="qrForm" class="qr-form" enctype="multipart/form-data">
+
+          <label for="qrImageInput">Choose QR Code Image</label>
+
+          <input
+            type="file"
+            id="qrImageInput"
+            name="image"
+            accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+            required
+          />
+
+          <p class="qr-hint">Supported formats: PNG, JPG, JPEG, WEBP. Maximum size: 5 MB.</p>
+
+          <div id="qrPreview" class="qr-preview hidden"></div>
+
+          <button type="submit" class="btn-primary" id="qrScanBtn">
+            Scan QR Code
+          </button>
+
+        </form>
+
+        <div class="feedback-banner hidden" id="qrError" role="alert"></div>
+
+        <div class="loading-row hidden" id="qrLoading" aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Decoding QR code and analyzing its URL...</span>
+        </div>
+
+        <div id="qrResult" class="hidden" aria-live="polite"></div>
+
+      </section>
+
       <section class="card results-card hidden" id="resultsSection" aria-label="Scan Results">
         <div class="results-header">
           <div>

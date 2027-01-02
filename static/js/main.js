@@ -314,6 +314,117 @@
     });
   }
 
+    function initQRScanner() {
+    const form = document.getElementById("qrForm");
+    const input = document.getElementById("qrImageInput");
+    const button = document.getElementById("qrScanBtn");
+    const preview = document.getElementById("qrPreview");
+    const errorEl = document.getElementById("qrError");
+    const loadingEl = document.getElementById("qrLoading");
+    const resultEl = document.getElementById("qrResult");
+
+    if (!form || !input || !button) return;
+
+    let previewUrl = null;
+
+    input.addEventListener("change", () => {
+      setHidden(errorEl, true);
+      setHidden(resultEl, true);
+      preview.textContent = "";
+
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+      }
+
+      const file = input.files && input.files[0];
+      if (!file) {
+        setHidden(preview, true);
+        return;
+      }
+
+      const allowedTypes = ["image/png", "image/jpeg", "image/webp"];
+
+      if (!allowedTypes.includes(file.type)) {
+        errorEl.textContent = "Please select a PNG, JPG, JPEG, or WEBP image.";
+        setHidden(errorEl, false);
+        input.value = "";
+        setHidden(preview, true);
+        return;
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        errorEl.textContent = "Image size must not exceed 5 MB.";
+        setHidden(errorEl, false);
+        input.value = "";
+        setHidden(preview, true);
+        return;
+      }
+
+      previewUrl = URL.createObjectURL(file);
+
+      const img = document.createElement("img");
+      img.src = previewUrl;
+      img.alt = "Selected QR code image preview";
+
+      preview.appendChild(img);
+      setHidden(preview, false);
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      setHidden(errorEl, true);
+      setHidden(resultEl, true);
+
+      const file = input.files && input.files[0];
+
+      if (!file) {
+        errorEl.textContent = "Please choose a QR code image first.";
+        setHidden(errorEl, false);
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("image", file);
+
+      button.disabled = true;
+      setHidden(loadingEl, false);
+
+      try {
+        const result = await fetchJson("/api/scan-qr", {
+          method: "POST",
+          body: formData
+        });
+
+        renderScanResult(result);
+
+        resultEl.textContent = "";
+
+        const heading = document.createElement("h3");
+        heading.textContent = "QR Code Scan Result";
+
+        const message = document.createElement("p");
+        message.textContent = "The URL extracted from your QR code has been analyzed below.";
+
+        resultEl.appendChild(heading);
+        resultEl.appendChild(message);
+
+        setHidden(resultEl, false);
+
+        await loadDashboardStats();
+
+      } catch (err) {
+        errorEl.textContent = err.message || "Unable to scan QR code.";
+        setHidden(errorEl, false);
+
+      } finally {
+        button.disabled = false;
+        setHidden(loadingEl, true);
+      }
+    });
+  }
+
   function openDetailModal(scan) {
     const modal = document.getElementById("detailModal");
     const titleEl = document.getElementById("modalTitle");
@@ -450,7 +561,10 @@
   document.addEventListener("DOMContentLoaded", () => {
     initThemeToggle();
     initSidebar();
-    if (page === "dashboard") initDashboard();
+    if (page === "dashboard") {
+      initDashboard();
+      initQRScanner();
+    }
     if (page === "history") initHistoryPage();
   });
 })();

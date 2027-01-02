@@ -17,6 +17,7 @@ from modules import database
 from modules.explainer import build_explanation
 from modules.feature_extractor import extract_url_features
 from modules.risk_engine import evaluate_risk
+from modules.qr_scanner import QRScanError, decode_qr_image_bytes
 
 MAX_URL_LENGTH = 2048
 
@@ -148,6 +149,109 @@ def create_app(db_path: str | None = None) -> Flask:
             "scanned_at": scanned_at,
         }
         return jsonify(response_body), 201
+    @app.route("/api/scan-qr", methods=["POST"])
+    def scan_qr():
+        """Decode QR image locally and analyze its extracted URL."""
+
+        if "image" not in request.files:
+            return jsonify({"error": "Missing QR image file."}), 400
+
+        file_storage = request.files["image"]
+
+        if not file_storage.filename:
+            return jsonify({"error": "No file selected."}), 400
+
+        max_bytes = config.MAX_QR_UPLOAD_BYTES
+        image_bytes = file_storage.read(max_bytes + 1)
+
+        if len(image_bytes) > max_bytes:
+            return jsonify({"error": "Image exceeds the maximum allowed size of 5 MB."}), 400
+
+        try:
+            decoded = decode_qr_image_bytes(
+                image_bytes=image_bytes,
+                filename=file_storage.filename,
+                max_bytes=max_bytes
+            )
+
+        except QRScanError as exc:
+            return jsonify({"error": exc.message}), exc.status_code
+
+        extracted_url = decoded["extracted_url"]
+
+        # Extract URL features
+        extracted = extract_url_features(extracted_url)
+
+        if not extracted.get("is_valid"):
+            return jsonify({
+                "error": extracted.get("error", "Invalid URL."),
+                "extracted_url": extracted_url
+            }), 400
+
+        normalized_url = extracted["normalized_url"]
+
+        # Evaluate URL risk
+        risk_result = evaluate_risk(extracted["features"])
+
+        if not risk_result.get("is_valid"):
+            return jsonify({"error": "Unable to evaluate URL risk."}), 400
+
+        risk_score = risk_result["risk_score"]
+        risk_level = risk_result["risk_level"]
+        findings = risk_result.get("findings") or []
+
+        # Generate explanation
+        explanation = build_explanation(findings, risk_level)
+        recommendations = explanation.get("recommendations") or []
+
+        # Save QR scan to database
+        db_path = _active_db_path()
+
+        try:
+            scan_id = database.save_scan(
+                url=normalized_url,
+                risk_score=risk_score,
+                risk_level=risk_level,
+                findings=findings,
+                explanation=explanation,
+                source_type="QR",
+                db_path=db_path
+            )
+
+            saved_record = database.get_scan_by_id(
+                scan_id,
+                db_path=db_path
+            )
+
+        except (RuntimeError, ValueError):
+            logger.exception("Failed to save QR scan.")
+            return jsonify({"error": "Failed to store scan result."}), 500
+
+        scanned_at = (
+            saved_record.get("scanned_at")
+            if isinstance(saved_record, dict)
+            else None
+        )
+
+        persisted_findings = (
+            saved_record.get("findings")
+            if isinstance(saved_record, dict)
+            and saved_record.get("findings") is not None
+            else explanation.get("explained_findings", [])
+        )
+
+        return jsonify({
+            "scan_id": scan_id,
+            "url": normalized_url,
+            "extracted_url": extracted_url,
+            "source_type": "qr",
+            "risk_score": risk_score,
+            "risk_level": risk_level,
+            "summary": explanation.get("summary", ""),
+            "findings": persisted_findings,
+            "recommendations": recommendations,
+            "scanned_at": scanned_at
+        }), 201
 
     @app.route("/api/history", methods=["GET"])
     def get_history():
